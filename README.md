@@ -4,6 +4,11 @@ A personal planner and study timer for Windows and Android. Plans stay in step w
 
 The interface is in Korean; button names below are given as they appear on screen. Each copy is made for one user, so sign-up is closed.
 
+> [!WARNING]
+> I built this for my own use. It has not been reviewed for security and comes with no warranty or support. If you run your own copy, you do so at your own risk: it handles your school login, your scores and access to your Google Calendar. Check the code first, and check that your school allows automated access.
+>
+> This project is not affiliated with Ajou University, Blackboard or Google.
+
 - [On your computer](#on-your-computer)
 - [On your phone](#on-your-phone)
 - [Google Calendar](#google-calendar)
