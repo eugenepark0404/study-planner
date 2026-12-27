@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#121715</color>
+    <color name="text">#e6ece9</color>
+    <bool name="light">false</bool>
+</resources>

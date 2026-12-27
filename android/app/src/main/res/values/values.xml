@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">플래너</string>
+    <string name="lock_description">타이머로 집중하는 동안 허용한 앱만 열리게 합니다. 어떤 앱이 열렸는지만 확인하고 화면 내용은 읽지 않습니다.</string>
+    <color name="background">#f7f9f8</color>
+    <color name="text">#17211d</color>
+    <color name="accent">#14684b</color>
+    <bool name="light">true</bool>
+    <style name="App" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:windowLightStatusBar">@bool/light</item>
+        <item name="android:windowLightNavigationBar">@bool/light</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

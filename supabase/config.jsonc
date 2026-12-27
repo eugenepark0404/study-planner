@@ -1,0 +1,18 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "study-planner",
+  // Only what differs from Supabase defaults; `supabase config push` leaves the rest alone.
+  "auth": {
+    "site_url": "env(SITE_URL)",
+    "additional_redirect_urls": ["http://localhost:3000"],
+    "enable_signup": false,
+    "enable_manual_linking": true,
+    "external": {
+      "google": {
+        "enabled": true,
+        "client_id": "env(GOOGLE_CLIENT_ID)",
+        "secret": "env(GOOGLE_CLIENT_SECRET)"
+      }
+    }
+  }
+}
