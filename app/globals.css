@@ -314,33 +314,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .phone .month-bar { margin: 4px 0 -4px 4px; }
 .phone .month-bar h2 { font-size: 18px; }
 .notices { gap: 28px; padding-top: 8px; }
-.scores { gap: 0; padding-top: 0; }
-.scores details { width: 100%; max-width: 760px; margin: 0 auto; border-bottom: 1px solid var(--line); }
-.scores summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 4px; font-size: 16px; font-weight: 700; list-style: none; cursor: pointer; }
-.scores summary::-webkit-details-marker { display: none; }
-.scores summary svg { flex: none; color: var(--muted); }
-.scores [open] summary svg { transform: rotate(180deg); }
-.scores [open] table { margin-bottom: 20px; }
-.scores table { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.scores th { padding: 6px 4px; font-size: 13px; font-weight: 400; color: var(--muted); }
-.scores tr > * { text-align: right; }
-.scores tr > :first-child { padding-left: 4px; text-align: left; }
-.scores tbody th { font-size: inherit; font-weight: 500; color: inherit; word-break: keep-all; overflow-wrap: anywhere; }
-.scores thead th { width: 60px; }
-.scores thead .spread { width: 100px; }
-.scores td { padding: 12px 4px; vertical-align: top; }
-.scores thead td { padding: 0; }
-.scores tbody th { padding: 12px 8px 12px 4px; }
-.scores td:nth-child(2) { font-weight: 700; }
-.scores tbody tr { position: relative; }
-.scores tbody th button { padding: 0; text-align: left; font-weight: inherit; }
-.scores tbody th button::after { content: ""; position: absolute; inset: 0; }
-.scores tbody tr:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
-.scores .restore { margin: -4px 0 16px; padding: 8px 4px; color: var(--muted); }
-.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.scores .add-todo { margin: -12px 0 12px; }
-.scores tbody tr { border-top: 1px solid var(--line); }
-.notices .empty, .scores .empty { margin: 30dvh 0 0; text-align: center; color: var(--muted); }
+.notices .empty { margin: 30dvh 0 0; text-align: center; color: var(--muted); }
 .notices h2 { margin: 0 4px 4px; font-size: 16px; font-weight: 700; }
 .notices li { border-bottom: 1px solid var(--line); }
 .notices li > * { display: flex; gap: 14px; padding: 12px 4px; color: inherit; text-decoration: none; }

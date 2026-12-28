@@ -18,7 +18,6 @@ import Home from "./Home";
 import ItemDialog from "./ItemDialog";
 import MonthView from "./MonthView";
 import Notices from "./Notices";
-import Scores from "./Scores";
 import Phone from "./Phone";
 import RunningTime from "./RunningTime";
 import SessionDialog from "./SessionDialog";
@@ -45,7 +44,7 @@ export function TimedPlanner({ timers, ...props }: Omit<Props, "timer"> & { time
   return <Planner {...props} timer={useTimer(timers)} />;
 }
 
-const VIEWS = { home: "대시보드", day: "일간", stats: "통계", scores: "성적", phone: "타이머", notices: "알림" };
+const VIEWS = { home: "대시보드", day: "일간", stats: "통계", phone: "타이머", notices: "알림" };
 type View = keyof typeof VIEWS;
 
 export default function Planner({ store, timer, db, onSettings }: Props) {
@@ -54,7 +53,7 @@ export default function Planner({ store, timer, db, onSettings }: Props) {
   const today = localDay(now);
   const compact = useCompact();
   const choice = useChoice(timer);
-  const views: View[] = compact ? (timer ? ["phone", "scores", "notices"] : ["day"]) : timer ? ["home", "day", "stats", "scores"] : ["home", "day"];
+  const views: View[] = compact ? (timer ? ["phone", "notices"] : ["day"]) : timer ? ["home", "day", "stats"] : ["home", "day"];
   const view = views.find((v) => v === params.get("view")) ?? views[0];
   const stats = view === "stats" || view === "phone";
   const requestedRange = params.get("range");
@@ -122,7 +121,6 @@ export default function Planner({ store, timer, db, onSettings }: Props) {
     stats: rangeTitle(range, date),
     phone: "플래너",
     notices: "플래너",
-    scores: compact ? "플래너" : "성적",
   };
   const steps = (
     <div className="steps">
@@ -195,7 +193,6 @@ export default function Planner({ store, timer, db, onSettings }: Props) {
         </Phone>
       ),
     notices: () => db && <Notices db={db} />,
-    scores: () => db && <Scores db={db} />,
   };
 
   return (
@@ -227,7 +224,7 @@ export default function Planner({ store, timer, db, onSettings }: Props) {
             </svg>
           </button>
         )}
-        {view !== "phone" && view !== "notices" && view !== "scores" && (
+        {view !== "phone" && view !== "notices" && (
           <button
             className="primary add"
             aria-label={view === "stats" ? "공부 기록 추가" : "일정 추가"}

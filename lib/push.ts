@@ -88,13 +88,13 @@ export async function deviceFrom(request: Request, db: SupabaseClient): Promise<
   return data;
 }
 
-export type Checker = { user_id: string; problem: string | null; scores: string | null };
+export type Checker = { user_id: string; problem: string | null };
 
 /** The computer that checks Blackboard, known by its secret. */
 export async function checkerFrom(request: Request, db: SupabaseClient): Promise<Checker | null> {
   const secret = /^Checker (.+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
   if (!isSecret(secret)) return null;
-  const { data, error } = await db.from("blackboard").select("user_id,problem,scores").eq("secret_hash", hashSecret(secret)).maybeSingle();
+  const { data, error } = await db.from("blackboard").select("user_id,problem").eq("secret_hash", hashSecret(secret)).maybeSingle();
   if (error) throw error;
   return data;
 }

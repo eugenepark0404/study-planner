@@ -15,8 +15,6 @@ export type State = {
   stopped?: boolean;
   /** Sign-ins in a row that ended without a clear answer. */
   attempts: number;
-  /** When the charts were last read. */
-  charts?: number;
   /** Key for `seen`, so the file does not reveal grades. */
   salt: string;
   /** Per course and section: what has been reported, as key → fingerprint. */

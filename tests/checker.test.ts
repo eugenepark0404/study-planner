@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { forms } from "../checker/browser";
 import { shortName, type Item } from "../checker/blackboard";
-import { join } from "../checker/chart";
 import { compare, type State } from "../checker/state";
 
 describe("Blackboard checker", () => {
@@ -32,20 +31,6 @@ describe("Blackboard checker", () => {
     expect(look([item("b", "9")])).toEqual([]);
     expect(look([item("a", "10"), item("b", "9.5")])).toEqual(["b"]); // corrected grade
     expect(JSON.stringify(state)).not.toContain("9.5");
-  });
-
-  it("joins the gradebook and the chart", () => {
-    const col = (id: string, name: string, type = "Attempts") => ({ id, name, grading: { type } });
-    const grade = (columnId: string, score: number) => ({ columnId, displayGrade: { score } });
-    const row = (title: string, avg: number, median: number, date_added: string) => ({ title, avg, median, date_added, score: 0, rank: 1, possible: 10 });
-    const s = (title: string, score: number | null, average: number | null = null, median: number | null = null) => ({ title, score, average, median });
-    expect(
-      join(
-        [col("t", "전체 성적", "Calculated"), col("1", "HW1"), col("2", "HW2"), col("m", "중간고사 점수"), col("f", "기말고사", "Manual"), col("x", "미채점")],
-        [grade("t", 88), grade("1", 9), grade("2", 0), grade("m", 48), grade("f", 70)],
-        [row("HW1", 7.5, 8, "2026-09-10"), row("HW2", 0, 0, "2026-10-01"), row("중간고사 점수", 52, 54, "2026-10-20"), row("미채점", 0, 0, "2026-12-01")],
-      ),
-    ).toEqual([s("기말고사", 70), s("중간고사 점수", 48, 52, 54), s("HW2", 0), s("HW1", 9, 7.5, 8), s("전체 성적", 88)]);
   });
 
   it("notices the first item in an empty section", () => {

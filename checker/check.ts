@@ -2,17 +2,14 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parseEnv } from "node:util";
-import { type Course, courses, LoginRefused, read, signIn, whoAmI } from "./blackboard.ts";
+import { courses, LoginRefused, read, signIn, whoAmI } from "./blackboard.ts";
 import { Browser } from "./browser.ts";
-import { readScores } from "./chart.ts";
 import { compare, FOLDER, load, store, type News, type State } from "./state.ts";
 import { protect, readLogin, unprotect } from "./vault.ts";
 
 const settings = join(import.meta.dirname, "..", ".env.local");
 const PLANNER = process.env.CHECKER_PLANNER ?? (existsSync(settings) ? parseEnv(readFileSync(settings, "utf8")).SITE_URL : undefined);
 const MAX_ATTEMPTS = 3;
-/** Averages move little between new scores, and every look counts as a visit to the chart. */
-const CHART_EVERY = Number(process.env.CHECKER_CHART_EVERY ?? 6 * 3_600_000);
 const RETRY = Number(process.env.CHECKER_RETRY ?? 20_000);
 
 export function log(message: string) {
@@ -22,37 +19,15 @@ export function log(message: string) {
   appendFileSync(file, `${new Date().toLocaleString("sv")} ${message}\n`);
 }
 
-async function report(state: State, body: object, to = "blackboard"): Promise<{ scores?: boolean }> {
+async function report(state: State, body: object): Promise<void> {
   if (!PLANNER) throw new Error("no SITE_URL in .env.local");
-  const res = await fetch(`${PLANNER}/api/${to}`, {
+  const res = await fetch(`${PLANNER}/api/blackboard`, {
     method: "POST",
     headers: { authorization: `Checker ${unprotect(state.secret!)}`, "content-type": "application/json" },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`planner ${res.status}`);
-  return res.json();
-}
-
-/** Sends the student's scores with the class average and median. Trouble here never stops the news. */
-async function sendScores(state: State, browser: Browser, list: Course[], userId: string) {
-  const found: object[] = [];
-  let failed = 0;
-  for (const course of list)
-    try {
-      const items = await readScores(browser, course, userId);
-      if (items.length) found.push({ id: course.id, name: course.name, items });
-    } catch (e) {
-      failed++;
-      log(`chart: ${e instanceof Error ? e.message : e}`);
-    }
-  try {
-    if (found.length) await report(state, { courses: found }, "scores");
-    // With nothing read, tries again next time.
-    if (found.length || !failed) state.charts = Date.now();
-  } catch (e) {
-    log(`scores: ${e instanceof Error ? e.message : e}`);
-  }
 }
 
 /** A signed-in browser. Uses the last session while it lasts, to sign in as rarely as possible. */
@@ -98,17 +73,11 @@ export async function check(state: State): Promise<Result> {
     // Only what the notification shows is sent here; never a score.
     for (const n of result.news) items.push({ key: n.reportKey, kind: n.kind, course: course.name, title: n.title, url: n.url });
   }
-  let answer = {} as { scores?: boolean };
-  for (let i = 0; i < Math.max(items.length, 1); i += 200) answer = await report(state, { items: items.slice(i, i + 200) });
+  for (let i = 0; i < Math.max(items.length, 1); i += 200) await report(state, { items: items.slice(i, i + 200) });
   // Remembered only once reported, so nothing is lost if the planner is unreachable.
   state.seen = { ...state.seen, ...seen };
   state.session = protect(JSON.stringify(browser.save()));
   store(state);
-  // Only to a planner that keeps scores encrypted.
-  if (answer.scores && (news.some((n) => n.kind === "grade") || Date.now() - (state.charts ?? 0) >= CHART_EVERY)) {
-    await sendScores(state, browser, list, userId);
-    store(state);
-  }
   return { courses: list.length, items: count, news };
 }
 

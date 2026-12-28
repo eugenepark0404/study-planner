@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     const old = new Date(Date.now() - KEEP_DAYS * 86_400_000).toISOString();
     await db.from("notices").delete().eq("user_id", account.user_id).lt("created_at", old);
     if (added) await wakeDevices(db, account.user_id, true).catch((e) => console.error("push", e instanceof Error ? e.message : e));
-    return NextResponse.json({ added, scores: true });
+    return NextResponse.json({ added });
   } catch (e) {
     console.error("blackboard", e instanceof Error ? e.message : JSON.stringify(e));
     return NextResponse.json({ error: "failed" }, { status: 500 });

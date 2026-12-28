@@ -5,7 +5,7 @@ A personal planner and study timer for Windows and Android. Plans stay in step w
 The interface is in Korean; button names below are given as they appear on screen. Each copy is made for one user, so sign-up is closed.
 
 > [!WARNING]
-> I built this for my own use. It has not been reviewed for security and comes with no warranty or support. If you run your own copy, you do so at your own risk: it handles your school login, your scores and access to your Google Calendar. Check the code first, and check that your school allows automated access.
+> I built this for my own use. It has not been reviewed for security and comes with no warranty or support. If you run your own copy, you do so at your own risk: it handles your school login and access to your Google Calendar. Check the code first, and check that your school allows automated access.
 >
 > This project is not affiliated with Ajou University, Blackboard or Google.
 
@@ -18,14 +18,13 @@ The interface is in Korean; button names below are given as they appear on scree
 
 ## On your computer
 
-Open your site and sign in with Google (**구글로 로그인**) or with a link sent to your email (**로그인 링크 받기**). There are four tabs:
+Open your site and sign in with Google (**구글로 로그인**) or with a link sent to your email (**로그인 링크 받기**). There are three tabs:
 
 | Tab | What it is for |
 |---|---|
 | **대시보드** Dashboard | Today's to-dos, the timer, today's study time and the month |
 | **일간** Day | One day's plans on a timeline |
 | **통계** Statistics | Study time by day, week or month, coloured by subject |
-| **성적** Scores | Your scores next to the class average and median |
 
 **Add a plan.** Press **할 일 추가** (or **+** in the day view), then set the title, date, time, colour and note in one go. Leave the time empty for an all-day to-do. If you delete something by mistake, press **되돌리기** to bring it back.
 
@@ -37,11 +36,9 @@ Open your site and sign in with Google (**구글로 로그인**) or with a link 
 
 Forgot to start it? Open **통계** and press **+** to add the time by hand. Select a record to correct it.
 
-**Edit scores.** Open a course and select any row to change or delete it, or press **점수 추가** to add one. Your changes stay when scores are read again, but if the school later changes a figure you edited, the school's figure is shown. Deleted school scores can be restored at the bottom of the course.
-
 ## On your phone
 
-The Android app shows three tabs: **타이머** (timer and statistics), **성적** (scores) and **알림** (past Blackboard notifications). The timer is shared, so starting it on your computer also starts it on your phone.
+The Android app shows two tabs: **타이머** (timer and statistics) and **알림** (past Blackboard notifications). The timer is shared, so starting it on your computer also starts it on your phone.
 
 **Lock apps while you study.**
 
@@ -64,8 +61,6 @@ In settings, press **연결** next to **구글 캘린더**. You may use a differ
 
 A Windows PC checks Blackboard every 30 minutes **while it is on**. You are notified about new material, assignments, changed due dates, and new or corrected scores. Announcements are left out, because the Blackboard app already sends those.
 
-Scores and class figures are read every six hours, and whenever a new score appears.
-
 To turn it on, or after changing your school password, run this in the project folder and enter your portal ID and password in the window that opens:
 
 ```
@@ -80,7 +75,7 @@ node checker/setup.ts
 
 If the school refuses the login, checking stops at once so that your account is not locked, and your phone tells you. Run the setup again to continue.
 
-Your school password is kept in Windows Credential Manager and sent only to the school's sign-in server. Scores are stored encrypted.
+Your school password is kept in Windows Credential Manager and sent only to the school's sign-in server.
 
 ## TOEFL notes
 

@@ -1,6 +1,6 @@
 import { Browser, forms, type Page } from "./browser.ts";
 
-export const SITE = process.env.CHECKER_BLACKBOARD ?? "https://eclass2.ajou.ac.kr";
+const SITE = process.env.CHECKER_BLACKBOARD ?? "https://eclass2.ajou.ac.kr";
 const SSO = process.env.CHECKER_SSO ?? "https://sso.ajou.ac.kr";
 const START = `${SITE}/auth-saml/saml/login?apId=_3144_1&redirectUrl=${encodeURIComponent(`${SITE}/ultra`)}`;
 
@@ -87,7 +87,7 @@ export type Course = { id: string; name: string };
 export type Section = { name: "contents" | "columns" | "grades"; items: Item[] | null };
 
 type Paged<T> = { results?: T[]; paging?: { nextPage?: string } };
-export async function all<T>(browser: Browser, path: string): Promise<T[] | null> {
+async function all<T>(browser: Browser, path: string): Promise<T[] | null> {
   const list: T[] = [];
   let next: string | undefined = path;
   for (let page = 0; next && page < 20; page++) {
@@ -127,7 +127,7 @@ export async function courses(browser: Browser, userId: string): Promise<Course[
 
 type Availability = { available?: string };
 type Content = { id: string; parentId?: string; title: string; modified?: string; availability?: Availability; contentHandler?: { id?: string } };
-export type Column = {
+type Column = {
   id: string;
   name: string;
   displayName?: string;
@@ -135,7 +135,7 @@ export type Column = {
   availability?: Availability;
   grading?: { type?: string; due?: string };
 };
-export type Grade = { columnId: string; status?: string; score?: number; text?: string; displayGrade?: { score?: number; text?: string }; feedback?: string };
+type Grade = { columnId: string; status?: string; score?: number; text?: string; displayGrade?: { score?: number; text?: string }; feedback?: string };
 
 const time = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

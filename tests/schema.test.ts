@@ -112,7 +112,6 @@ it("keeps Blackboard news and the checker's key on the server", async () => {
     as("service_role", "", `insert into notices (user_id, key, kind, title) values ('${A}', '${key}', 'grade', 't') on conflict do nothing returning id`);
   expect((await add("k")).rows).toHaveLength(1);
   expect((await add("k")).rows).toHaveLength(0);
-  await as("service_role", "", `update blackboard set scores = 'x' where user_id = '${A}'`);
   for (const table of ["blackboard", "notices"])
     for (const role of ["authenticated", "anon"])
       await expect(as(role, A, `select * from ${table}`)).rejects.toThrow(/permission denied/);
