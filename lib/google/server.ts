@@ -48,3 +48,15 @@ export function readState(state: string, nonce: string | undefined): string | nu
   const actual = Buffer.from(mac);
   return expected.length === actual.length && timingSafeEqual(expected, actual) ? userId : null;
 }
+
+const linkMac = (userId: string) => createHmac("sha256", key("toefl-link-1")).update(userId).digest("base64url");
+
+/** Lets the TOEFL notes site read and record TOEFL time, and nothing else. Changing the key's name cancels every link. */
+export const makeToeflLink = (userId: string) => `${userId}.${linkMac(userId)}`;
+export function readToeflLink(link: string): string | null {
+  const [userId, mac] = link.split(".");
+  if (!mac) return null;
+  const expected = Buffer.from(linkMac(userId));
+  const actual = Buffer.from(mac);
+  return expected.length === actual.length && timingSafeEqual(expected, actual) ? userId : null;
+}

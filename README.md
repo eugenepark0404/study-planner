@@ -13,6 +13,7 @@ The interface is in Korean; button names below are given as they appear on scree
 - [On your phone](#on-your-phone)
 - [Google Calendar](#google-calendar)
 - [Blackboard](#blackboard)
+- [TOEFL notes](#toefl-notes)
 - [Set up your own copy](#set-up-your-own-copy)
 
 ## On your computer
@@ -80,6 +81,16 @@ node checker/setup.ts
 If the school refuses the login, checking stops at once so that your account is not locked, and your phone tells you. Run the setup again to continue.
 
 Your school password is kept in Windows Credential Manager and sent only to the school's sign-in server. Scores are stored encrypted.
+
+## TOEFL notes
+
+[TOEFL notes](https://eugenepark0404.github.io/toefl-note/) ([source](https://github.com/eugenepark0404/toefl-note)) share their study time with the planner. Sign in to the planner, then press **플래너 연결** in the notes.
+
+- Every subject with 토플 or TOEFL in its name counts. If there is none, 토플 is added.
+- **공부 시작** in the notes runs the planner's timer, so your phone locks too.
+- Minutes typed in the notes are the day's total. Only what the timer did not measure is added as a record.
+
+The notes can read and record TOEFL time only. For your own copy, change the address in `lib/toeflSite.ts`, and `API` in the notes.
 
 ## Set up your own copy
 
