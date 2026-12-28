@@ -30,6 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# the word book: copyrighted, served to the owner only
+/private/
+
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example

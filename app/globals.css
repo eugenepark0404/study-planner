@@ -333,3 +333,26 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .notices time { flex: none; width: 42px; font-size: 14px; line-height: 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .notices span { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 .notices small { display: block; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--muted); }
+
+.voca { display: flex; flex-direction: column; gap: 16px; max-width: 640px; min-height: 100dvh; margin: 0 auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); font-size: 16px; word-break: keep-all; }
+.voca header, .voca-tools { display: flex; align-items: center; gap: 8px; }
+.voca header > :first-child { flex: 1; }
+.voca h1 { font-size: 24px; font-weight: 700; }
+.voca header span, .voca-tools span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.voca-tools { position: sticky; top: 0; padding: 8px 0; background: var(--bg); }
+.voca-tools span { margin-left: auto; }
+.voca-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
+.voca-days button { display: grid; gap: 8px; padding: 12px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); text-align: center; }
+.voca-days b { font-size: 20px; }
+.voca progress { appearance: none; width: 100%; height: 5px; border: 0; border-radius: 3px; overflow: hidden; background: var(--line); }
+.voca progress::-webkit-progress-bar { background: var(--line); }
+.voca progress::-webkit-progress-value { background: var(--accent); }
+.voca progress::-moz-progress-bar { background: var(--accent); }
+.voca li { padding: 14px 0; border-top: 1px solid var(--line); }
+.voca li h2 { margin: 0 0 4px; font-size: 19px; font-weight: 700; }
+.voca-sense + .voca-sense { margin-top: 8px; }
+.voca-sense b { color: var(--accent); font-weight: 700; }
+.voca-card { flex: 1; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px 16px; border-radius: 12px; background: var(--surface); text-align: center; font-size: 18px; }
+.voca-card h2 { margin: 0; font-size: 34px; font-weight: 700; overflow-wrap: anywhere; }
+.voca-answer { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.voca-answer button { height: 58px; font-size: 17px; }

@@ -1,0 +1,16 @@
+{
+  "name": "해커스 보카",
+  "short_name": "보카",
+  "start_url": "/voca",
+  "scope": "/voca",
+  "display": "standalone",
+  "background_color": "#121715",
+  "theme_color": "#121715",
+  "icons": [
+    {
+      "src": "/voca.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

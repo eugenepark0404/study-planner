@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   env: { BUILD: process.env.VERCEL_DEPLOYMENT_ID ?? process.env.BUILD_NAME ?? "local" },
   cacheComponents: true,
   partialPrefetching: true,
+  outputFileTracingIncludes: { "/api/voca": ["./private/voca.json"] },
 };
 
 export default nextConfig;

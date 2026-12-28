@@ -22,7 +22,8 @@ const RETURNED: Record<string, string> = {
 };
 
 /** Accounts are never created here. */
-export default function Login({ db }: { db: SupabaseClient }) {
+export default function Login({ db, title = "플래너", path }: { db: SupabaseClient; title?: string; path?: string }) {
+  const back = () => (path ? window.location.origin + path : signInReturn());
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState(authError ? (RETURNED[authError] ?? RETRY) : "");
@@ -31,7 +32,7 @@ export default function Login({ db }: { db: SupabaseClient }) {
     setBusy(true);
     const { error } = await db.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: signInReturn() },
+      options: { redirectTo: back() },
     });
     // In the app this page stays open behind the browser.
     if (error || inApp) setBusy(false);
@@ -46,7 +47,7 @@ export default function Login({ db }: { db: SupabaseClient }) {
     setSent(false);
     const { error } = await db.auth.signInWithOtp({
       email,
-      options: { shouldCreateUser: false, emailRedirectTo: signInReturn() },
+      options: { shouldCreateUser: false, emailRedirectTo: back() },
     });
     setBusy(false);
     if (error) setError(MESSAGES[error.code ?? ""] ?? RETRY);
@@ -56,7 +57,7 @@ export default function Login({ db }: { db: SupabaseClient }) {
   return (
     <main className="login">
       <form onSubmit={submit}>
-        <h1>플래너</h1>
+        <h1>{title}</h1>
         {error && <p role="alert">{error}</p>}
         <button type="button" className="google" disabled={busy} onClick={google}>
           <GoogleMark />
