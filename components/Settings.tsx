@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { appState, inApp, leaveApp, openLockSettings, openNotificationSettings, signInReturn } from "@/lib/app";
 import { callGoogle } from "@/lib/googleSync";
+import BlackboardStatus from "./BlackboardStatus";
 
 type Props = { db: SupabaseClient; problem: string; onClose: () => void };
 
@@ -17,7 +18,6 @@ export default function Settings({ db, problem, onClose }: Props) {
   const [records, setRecords] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(problem);
-  const [blackboard, setBlackboard] = useState<string | null>(null);
   const app = useSyncExternalStore(appState.subscribe, appState.get, () => null);
 
   useEffect(() => {
@@ -36,21 +36,6 @@ export default function Settings({ db, problem, onClose }: Props) {
       },
       () => live && setError(FAILED),
     );
-    db.auth
-      .getSession()
-      .then(({ data }) => fetch("/api/blackboard", { headers: { authorization: `Bearer ${data.session?.access_token ?? ""}` } }))
-      .then((r) => r.json())
-      .then(
-        ({ checkedAt, problem }) => {
-          if (!live) return;
-          if (problem === "login") setBlackboard("로그인하지 못해 멈췄어요");
-          else if (checkedAt)
-            setBlackboard(
-              `${new Date(checkedAt).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })} 확인`,
-            );
-        },
-        () => {},
-      );
     return () => {
       live = false;
     };
@@ -141,14 +126,7 @@ export default function Settings({ db, problem, onClose }: Props) {
             <input type="checkbox" role="switch" className="toggle" checked={records} disabled={busy} onChange={(e) => switchRecords(e.target.checked)} />
           </label>
         )}
-        {blackboard && (
-          <div className="setting">
-            <div>
-              Blackboard
-              <span>{blackboard}</span>
-            </div>
-          </div>
-        )}
+        <BlackboardStatus db={db} />
         {app && !app.notifications && (
           <div className="setting">
             <div>알림</div>

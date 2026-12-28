@@ -19,15 +19,16 @@ export function log(message: string) {
   appendFileSync(file, `${new Date().toLocaleString("sv")} ${message}\n`);
 }
 
-async function report(state: State, body: object): Promise<void> {
+async function report(state: State, body: object, method = "POST"): Promise<{ retry?: boolean }> {
   if (!PLANNER) throw new Error("no SITE_URL in .env.local");
   const res = await fetch(`${PLANNER}/api/blackboard`, {
-    method: "POST",
+    method,
     headers: { authorization: `Checker ${unprotect(state.secret!)}`, "content-type": "application/json" },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`planner ${res.status}`);
+  return res.json();
 }
 
 /** A signed-in browser. Uses the last session while it lasts, to sign in as rarely as possible. */
@@ -35,7 +36,10 @@ async function session(state: State): Promise<{ browser: Browser; userId: string
   if (state.session) {
     const browser = new Browser(JSON.parse(unprotect(state.session)));
     const userId = await whoAmI(browser);
-    if (userId) return { browser, userId };
+    if (userId) {
+      state.attempts = 0;
+      return { browser, userId };
+    }
   }
   const login = readLogin();
   if (!login) throw new LoginRefused("no saved password");
@@ -97,7 +101,17 @@ async function patiently(state: State): Promise<Result> {
 
 async function main() {
   const state = load();
-  if (!state.secret || state.stopped) return;
+  if (!state.secret) return;
+  const retried = state.stopped === true;
+  if (retried) {
+    // Goes on only when the owner asked for it in the planner.
+    const { retry } = await report(state, {}, "PATCH").catch(() => ({ retry: false }));
+    if (!retry) return;
+    log("asked to sign in again");
+    // The password may be sent once.
+    Object.assign(state, { stopped: false, attempts: MAX_ATTEMPTS - 1 });
+    store(state);
+  }
   try {
     const { courses, items, news } = await patiently(state);
     log(`ok: ${courses} courses, ${items} items, ${news.length} new`);
@@ -108,7 +122,7 @@ async function main() {
       state.stopped = true;
       store(state);
     }
-    await report(state, { problem: refused ? "login" : "site" }).catch((e) => log(`report: ${e.message}`));
+    await report(state, { problem: refused ? "login" : "site", retried }).catch((e) => log(`report: ${e.message}`));
     process.exitCode = 1;
   }
 }

@@ -13,9 +13,34 @@ export async function GET(request: Request) {
   const db = adminDb();
   const userId = await userFrom(request, db);
   if (!userId) return refuse();
-  const { data, error } = await db.from("blackboard").select("checked_at,problem").eq("user_id", userId).maybeSingle();
+  const { data, error } = await db.from("blackboard").select("checked_at,problem,retry").eq("user_id", userId).maybeSingle();
   if (error) return NextResponse.json({ error: "failed" }, { status: 500 });
-  return NextResponse.json({ checkedAt: data?.checked_at ?? null, problem: data?.problem ?? null });
+  return NextResponse.json({ checkedAt: data?.checked_at ?? null, problem: data?.problem ?? null, retry: data?.retry ?? false });
+}
+
+/** The owner asks for another sign-in after a failed one. */
+export async function PUT(request: Request) {
+  const db = adminDb();
+  const userId = await userFrom(request, db);
+  if (!userId) return refuse();
+  const { error } = await db.from("blackboard").update({ retry: true }).eq("user_id", userId).eq("problem", "login");
+  if (error) return NextResponse.json({ error: "failed" }, { status: 500 });
+  return NextResponse.json({ ok: true });
+}
+
+/** The checker, stopped, looks whether the owner asked. Taken once, so one request never sends the password twice. */
+export async function PATCH(request: Request) {
+  const db = adminDb();
+  try {
+    const account = await checkerFrom(request, db);
+    if (!account) return refuse();
+    const { data, error } = await db.from("blackboard").update({ retry: false }).eq("user_id", account.user_id).eq("retry", true).select("user_id");
+    if (error) throw error;
+    return NextResponse.json({ retry: data.length > 0 });
+  } catch (e) {
+    console.error("blackboard", e instanceof Error ? e.message : JSON.stringify(e));
+    return NextResponse.json({ error: "failed" }, { status: 500 });
+  }
 }
 
 /** A report from the checker: what is new, or why it could not look. */
@@ -36,7 +61,7 @@ export async function POST(request: Request) {
         url: typeof i.url === "string" && i.url.startsWith("https://") ? i.url : null,
       }))
       .filter((r: { key: string; kind: string }) => r.key && KINDS.includes(r.kind));
-    if (problem === "login" && account.problem !== "login")
+    if (problem === "login" && (account.problem !== "login" || body.retried === true))
       rows.push({
         user_id: account.user_id,
         key: `login-${Date.now()}`,
@@ -55,7 +80,7 @@ export async function POST(request: Request) {
     }
     const status = await db
       .from("blackboard")
-      .update({ problem, ...(!problem && { checked_at: new Date().toISOString() }) })
+      .update({ problem, retry: false, ...(!problem && { checked_at: new Date().toISOString() }) })
       .eq("user_id", account.user_id);
     if (status.error) throw status.error;
     const old = new Date(Date.now() - KEEP_DAYS * 86_400_000).toISOString();

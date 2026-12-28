@@ -73,7 +73,7 @@ node checker/setup.ts
 | See what happened | Open `%LOCALAPPDATA%\study-planner\blackboard.log` |
 | Turn it off | Delete **Study planner - Blackboard** in Windows Task Scheduler |
 
-If the school refuses the login, checking stops at once so that your account is not locked, and your phone tells you. Run the setup again to continue.
+If the school refuses the login, checking stops at once so that your account is not locked, and your phone tells you. Press **다시 로그인** in the app's **알림** tab or in settings: the PC then tries the saved password once at its next check. If you changed your school password, run the setup again instead.
 
 Your school password is kept in Windows Credential Manager and sent only to the school's sign-in server.
 

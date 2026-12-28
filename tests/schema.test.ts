@@ -117,6 +117,7 @@ it("keeps phones out of reach of browsers", async () => {
 it("keeps Blackboard news and the checker's key on the server", async () => {
   await db.exec(`insert into auth.users values ('${A}') on conflict do nothing`);
   await as("service_role", "", `insert into blackboard (user_id, secret_hash) values ('${A}', 'c')`);
+  expect((await db.query("select retry from blackboard")).rows).toEqual([{ retry: false }]);
   const add = (key: string) =>
     as("service_role", "", `insert into notices (user_id, key, kind, title) values ('${A}', '${key}', 'grade', 't') on conflict do nothing returning id`);
   expect((await add("k")).rows).toHaveLength(1);
