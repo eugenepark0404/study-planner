@@ -126,3 +126,19 @@ it("keeps Blackboard news and the checker's key on the server", async () => {
       await expect(as(role, A, `select * from ${table}`)).rejects.toThrow(/permission denied/);
   await db.exec(`delete from auth.users where id = '${A}'`);
 });
+
+it("merges word progress from every device, for the server only", async () => {
+  await db.exec(`insert into auth.users values ('${A}'), ('${B}') on conflict do nothing`);
+  const sync = async (user: string, changes: object, all = true) =>
+    (await as("service_role", "", `select sync_voca('${user}', '${JSON.stringify(changes)}', ${all}) as r`)).rows[0] as { r: unknown };
+  const x = { b: 1, due: "2026-12-29", t: "2026-12-28", m: 0, at: 100 };
+  expect((await sync(A, { "1.1": x, "24.59": x })).r).toEqual({ "1.1": x, "24.59": x });
+  expect((await sync(A, { "1.1": { ...x, b: 0, at: 50 } })).r).toMatchObject({ "1.1": x });
+  expect((await sync(A, { "1.1": { ...x, b: 0, m: 1, at: 200 } })).r).toMatchObject({ "1.1": { b: 0, m: 1, at: 200 } });
+  await sync(A, { "1.1": { ...x, at: 300, c: "연상" } });
+  expect((await sync(A, { "1.1": { ...x, b: 2, at: 400 } })).r).toMatchObject({ "1.1": { b: 2, c: "연상" }, "24.59": x });
+  expect((await sync(A, {}, false)).r).toBeNull();
+  expect((await sync(B, {})).r).toEqual({});
+  await expect(as("authenticated", A, "select * from voca_progress")).rejects.toThrow(/permission denied/);
+  await expect(as("authenticated", A, `select sync_voca('${B}', '{}', true)`)).rejects.toThrow(/permission denied/);
+});

@@ -354,5 +354,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .voca-sense b { color: var(--accent); font-weight: 700; }
 .voca-card { flex: 1; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px 16px; border-radius: 12px; background: var(--surface); text-align: center; font-size: 18px; }
 .voca-card h2 { margin: 0; font-size: 34px; font-weight: 700; overflow-wrap: anywhere; }
+.voca-card textarea { width: min(320px, 100%); padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 16px; resize: none; }
+.voca-more { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-weight: 600; text-align: center; }
 .voca-answer { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 .voca-answer button { height: 58px; font-size: 17px; }

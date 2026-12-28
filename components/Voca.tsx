@@ -4,19 +4,16 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { localDay } from "@/lib/dates";
 import { storedUserId, supabase } from "@/lib/supabase";
-import { answer, cardsOf, isDue, isKnown, type Card, type Day, type Progress, type Word } from "@/lib/voca";
+import { useVoca } from "@/lib/useVoca";
+import { batch, cardsOf, isDue, isKnown, isSettled, isTodays, needsClue, type Card, type Day, type Word } from "@/lib/voca";
 import Login from "./Login";
 
-const KEY = "voca-progress";
 const shuffle = <T,>(list: T[]) =>
   list.map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
-function stored(): Progress {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}");
-  } catch {
-    return {};
-  }
-}
+
+/** `first`: shown with its meaning before it is asked. */
+type Turn = Card & { first?: boolean };
+type Queue = { cards: Turn[]; total: number; turn: number; reverse: boolean };
 
 export default function Voca() {
   const [userId, setUserId] = useState<string | null>(storedUserId);
@@ -30,10 +27,10 @@ export default function Voca() {
 function Book({ db }: { db: SupabaseClient }) {
   const [days, setDays] = useState<Day[]>();
   const [failed, setFailed] = useState(false);
-  const [progress, setProgress] = useState(stored);
+  const { progress, judge: mark, clue } = useVoca(db);
   const [open, setOpen] = useState<number | null>(null);
   const [hide, setHide] = useState(false);
-  const [queue, setQueue] = useState<{ cards: Card[]; total: number } | null>(null);
+  const [queue, setQueue] = useState<Queue | null>(null);
   const [tries, setTries] = useState(0);
 
   useEffect(() => {
@@ -76,9 +73,10 @@ function Book({ db }: { db: SupabaseClient }) {
     ) : null;
 
   const today = localDay(new Date());
-  const study = (cards: Card[]) => {
+  const study = (cards: Card[], reverse = false) => {
     enter(open);
-    setQueue({ cards: shuffle(cards), total: cards.length });
+    const turns = shuffle(cards).map((c) => ({ ...c, first: !progress[c.id] }));
+    setQueue({ cards: turns, total: cards.length, turn: 0, reverse });
   };
 
   if (queue) {
@@ -92,14 +90,14 @@ function Book({ db }: { db: SupabaseClient }) {
           </button>
         </main>
       );
+    const next = (done: boolean) =>
+      setQueue({ ...queue, turn: queue.turn + 1, cards: done ? rest : [...rest.slice(0, 5), { ...card, first: false }, ...rest.slice(5)] });
     const judge = (known: boolean) => {
-      const next = answer(progress, card.id, known, today);
-      setProgress(next);
-      try {
-        localStorage.setItem(KEY, JSON.stringify(next));
-      } catch {}
-      setQueue({ ...queue, cards: known ? rest : [...rest.slice(0, 5), card, ...rest.slice(5)] });
+      // Finding the English word is harder, so missing it does not undo knowing the meaning.
+      if (!queue.reverse) mark(card.id, known);
+      next(known);
     };
+    const seen = progress[card.id];
     return (
       <main className="voca">
         <header>
@@ -110,7 +108,16 @@ function Book({ db }: { db: SupabaseClient }) {
             그만하기
           </button>
         </header>
-        <Flash key={`${card.id} ${queue.cards.length} ${progress[card.id]?.b}`} word={card.word} onAnswer={judge} />
+        <Flash
+          key={queue.turn}
+          word={card.word}
+          first={card.first}
+          reverse={queue.reverse}
+          clue={needsClue(seen) ? (seen.c ?? "") : undefined}
+          onClue={(text) => clue(card.id, text)}
+          onNext={() => next(false)}
+          onAnswer={judge}
+        />
       </main>
     );
   }
@@ -128,7 +135,7 @@ function Book({ db }: { db: SupabaseClient }) {
           </button>
         </header>
         <div className="voca-tools">
-          <button className="primary" onClick={() => study(left.length ? left : cards)}>
+          <button className="primary" onClick={() => study(left.length ? left.slice(0, batch(progress)) : cards)}>
             외우기
           </button>
           <button className="quiet" aria-pressed={hide} onClick={() => setHide(!hide)}>
@@ -149,6 +156,9 @@ function Book({ db }: { db: SupabaseClient }) {
 
   const all = days.flatMap(cardsOf);
   const due = all.filter((c) => isDue(progress, c.id, today));
+  const fresh = all.filter((c) => !progress[c.id]).slice(0, batch(progress));
+  const todays = all.filter((c) => isTodays(progress, c.id, today));
+  const settled = all.filter((c) => isSettled(progress, c.id));
   return (
     <main className="voca">
       <header>
@@ -157,10 +167,28 @@ function Book({ db }: { db: SupabaseClient }) {
           {all.filter((c) => isKnown(progress, c.id)).length} / {all.length}
         </span>
       </header>
-      {due.length > 0 && (
+      {due.length > 0 ? (
         <button className="primary" onClick={() => study(due)}>
           복습 {due.length}개
         </button>
+      ) : (
+        <>
+          {fresh.length > 0 && (
+            <button className="primary" onClick={() => study(fresh)}>
+              새 단어 {fresh.length}개
+            </button>
+          )}
+          {todays.length > 0 && (
+            <button className="voca-more" onClick={() => study(todays)}>
+              오늘 외운 단어 {todays.length}개 시험
+            </button>
+          )}
+          {settled.length > 0 && (
+            <button className="voca-more" onClick={() => study(shuffle(settled).slice(0, 20), true)}>
+              뜻 보고 영어 말하기
+            </button>
+          )}
+        </>
       )}
       <div className="voca-days">
         {days.map((d) => (
@@ -210,38 +238,71 @@ function Row({ word, hidden }: { word: Word; hidden: boolean }) {
   );
 }
 
-function Flash({ word, onAnswer }: { word: Word; onAnswer: (known: boolean) => void }) {
+function say(text: string) {
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+type FlashProps = {
+  word: Word;
+  first?: boolean;
+  /** Asks for the English word. */
+  reverse: boolean;
+  /** undefined: this word needs none. */
+  clue?: string;
+  onClue: (text: string) => void;
+  onNext: () => void;
+  onAnswer: (known: boolean) => void;
+};
+function Flash({ word, first, reverse, clue, onClue, onNext, onAnswer }: FlashProps) {
   const [open, setOpen] = useState(false);
-  const speak = () => {
-    const u = new SpeechSynthesisUtterance(word.w);
-    u.lang = "en-US";
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
+  const [text, setText] = useState(clue ?? "");
+  // A new word is heard as well as seen.
+  useEffect(() => {
+    if (first) say(word.w);
+  }, [first, word]);
+  const answer = (known: boolean) => {
+    if (clue !== undefined && text.trim() !== clue) onClue(text.trim());
+    onAnswer(known);
   };
   return (
     <>
       <div className="voca-card">
-        <h2 lang="en">{word.w}</h2>
-        {"speechSynthesis" in window && (
-          <button className="quiet" onClick={speak}>
-            발음
-          </button>
+        {(!reverse || open) && (
+          <>
+            <h2 lang="en">{word.w}</h2>
+            {"speechSynthesis" in window && (
+              <button className="quiet" onClick={() => say(word.w)}>
+                발음
+              </button>
+            )}
+          </>
         )}
-        {open && <Meaning word={word} />}
+        {(reverse || open || first) && <Meaning word={word} />}
+        {open && clue !== undefined && (
+          <textarea aria-label="연상 메모" placeholder="연상 메모" rows={2} maxLength={200} value={text} onChange={(e) => setText(e.target.value)} />
+        )}
       </div>
       <div className="voca-answer">
-        {open ? (
+        {first ? (
+          <button className="primary" onClick={onNext}>
+            다음
+          </button>
+        ) : open ? (
           <>
-            <button className="danger" onClick={() => onAnswer(false)}>
+            <button className="danger" onClick={() => answer(false)}>
               모름
             </button>
-            <button className="primary" onClick={() => onAnswer(true)}>
+            <button className="primary" onClick={() => answer(true)}>
               알아요
             </button>
           </>
         ) : (
           <button className="primary" onClick={() => setOpen(true)}>
-            뜻 보기
+            {reverse ? "단어 보기" : "뜻 보기"}
           </button>
         )}
       </div>

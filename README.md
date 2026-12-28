@@ -85,9 +85,9 @@ Your school password is kept in Windows Credential Manager and sent only to the 
 - **공부 시작** in the notes runs the planner's timer, so your phone locks too.
 - Minutes typed in the notes are the day's total. Only what the timer did not measure is added as a record.
 
-The notes can read and record TOEFL time only. For your own copy, change the address in `lib/toeflSite.ts`, and `API` in the notes.
+The notes can read and record TOEFL time and progress in the word book, nothing else. For your own copy, change the address in `lib/toeflSite.ts`, and `API` in the notes.
 
-**Words on your phone.** `/voca` shows a word book by day, with cards and spaced review, after you sign in. The book is not in this repository: put your own in `private/voca.json` (its shape is `Day[]` in `lib/voca.ts`) before you deploy with the Vercel CLI. What you learned is kept in that browser.
+**Words on your phone.** `/voca` shows a word book by day, with cards and spaced review, after you sign in. The book is not in this repository: put your own in `private/voca.json` (its shape is `Day[]` in `lib/voca.ts`) before you deploy with the Vercel CLI. What you learned is shared with the TOEFL notes when they are connected.
 
 ## Set up your own copy
 
