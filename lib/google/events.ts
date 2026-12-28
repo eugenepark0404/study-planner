@@ -19,10 +19,12 @@ export type GoogleEvent = {
 /** The part of an item that Google also stores. */
 export type Synced = Pick<Item, "title" | "date" | "endDate" | "start" | "end" | "done" | "color" | "note">;
 
-const COLOR_IDS: Record<Color, string> = { green: "10", blue: "9", violet: "3", rose: "4", amber: "5", slate: "8" };
+const COLOR_IDS: Record<Color, string> = {
+  red: "11", orange: "6", amber: "5", lime: "2", green: "10", teal: "7", blue: "9", violet: "3", rose: "4", slate: "8",
+};
 const COLORS_BY_ID: Record<string, Color> = {
-  "1": "violet", "2": "green", "3": "violet", "4": "rose", "5": "amber", "6": "amber",
-  "7": "blue", "8": "slate", "9": "blue", "10": "green", "11": "rose",
+  "1": "violet", "2": "lime", "3": "violet", "4": "rose", "5": "amber", "6": "orange",
+  "7": "teal", "8": "slate", "9": "blue", "10": "green", "11": "red",
 };
 
 /** Events created here reuse the item's id, so a retried insert cannot duplicate one. */

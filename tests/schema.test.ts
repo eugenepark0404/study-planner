@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
+import { COLORS } from "../lib/types";
 import { beforeAll, expect, it } from "vitest";
 
 const A = "00000000-0000-0000-0000-00000000000a";
@@ -45,6 +46,14 @@ it("rejects broken times and empty titles", async () => {
   await expect(insert("'t', '2026-12-24', 600, null")).rejects.toThrow(/items_time/);
   await expect(insert("'', '2026-12-24', null, null")).rejects.toThrow(/title/);
   await insert("'t', '2026-12-24', 540, 600");
+});
+
+it("stores every colour the picker offers", async () => {
+  await db.exec("begin");
+  for (const c of COLORS)
+    await db.exec(`insert into items (title, date, user_id, color) values ('t', '2026-12-24', '${A}', '${c}');
+      insert into subjects (name, user_id, color) values ('s', '${A}', '${c}')`);
+  await db.exec("rollback");
 });
 
 it("queues client changes for Google, but not the server's own", async () => {

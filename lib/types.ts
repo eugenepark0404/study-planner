@@ -1,4 +1,4 @@
-export const COLORS = ["green", "blue", "violet", "rose", "amber", "slate"] as const;
+export const COLORS = ["red", "orange", "amber", "lime", "green", "teal", "blue", "violet", "rose", "slate"] as const;
 export type Color = (typeof COLORS)[number];
 
 /** Untimed items (start === null) are to-dos; timed items are events. */

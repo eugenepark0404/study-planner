@@ -15,6 +15,10 @@
   --rose: #d6457a;
   --amber: #b87700;
   --slate: #56636e;
+  --red: #bf2626;
+  --orange: #e0601c;
+  --lime: #759c1f;
+  --teal: #0f95a6;
   --tint: 14%;
 }
 @media (prefers-color-scheme: dark) {
@@ -34,6 +38,10 @@
     --rose: #ea6f9c;
     --amber: #cf9010;
     --slate: #a9b6c0;
+    --red: #e04f47;
+    --orange: #f58a4e;
+    --lime: #a3c74d;
+    --teal: #35b8c6;
     --tint: 20%;
   }
 }
@@ -43,6 +51,10 @@
 [data-color="rose"] { --c: var(--rose); }
 [data-color="amber"] { --c: var(--amber); }
 [data-color="slate"] { --c: var(--slate); }
+[data-color="red"] { --c: var(--red); }
+[data-color="orange"] { --c: var(--orange); }
+[data-color="lime"] { --c: var(--lime); }
+[data-color="teal"] { --c: var(--teal); }
 [data-weekday="0"] { --day: var(--sun); }
 [data-weekday="6"] { --day: var(--sat); }
 
@@ -165,7 +177,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .sheet-title:focus { border-color: var(--accent); }
 .times { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .times .field { flex: 1 1 120px; min-width: 0; }
-.colors { display: flex; gap: 6px; }
+.colors { display: grid; grid-template-columns: repeat(5, 32px); gap: 10px 16px; }
 .colors input { appearance: none; display: block; width: 32px; height: 32px; margin: 0; border: 5px solid var(--surface); border-radius: 50%; background: var(--c); cursor: pointer; }
 .colors input:checked { box-shadow: 0 0 0 2px var(--c); }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
