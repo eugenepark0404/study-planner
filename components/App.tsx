@@ -6,7 +6,7 @@ import { connectApp, timerChanged } from "@/lib/app";
 import { googleSync } from "@/lib/googleSync";
 import { forgetOffline, offlineStore } from "@/lib/offline";
 import { localStore, moveLocalItemsTo, supabaseStore } from "@/lib/store";
-import { authError, storedUserId, supabase } from "@/lib/supabase";
+import { authError, SIGN_IN_LOST, storedUserId, supabase } from "@/lib/supabase";
 import { useFreshBuild } from "@/lib/useFreshBuild";
 import Login from "./Login";
 import { timerStore } from "@/lib/timer/store";
@@ -35,7 +35,13 @@ function Account({ db }: { db: SupabaseClient }) {
         return id ?? storedUserId();
       });
     });
-    return () => data.subscription.unsubscribe();
+    // Nothing can be saved any more, so ask to sign in instead of failing each time.
+    const lost = () => setUserId(null);
+    window.addEventListener(SIGN_IN_LOST, lost);
+    return () => {
+      data.subscription.unsubscribe();
+      window.removeEventListener(SIGN_IN_LOST, lost);
+    };
   }, [db]);
 
   useEffect(() => {

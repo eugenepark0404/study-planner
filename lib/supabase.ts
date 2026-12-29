@@ -11,8 +11,16 @@ export const authError = (() => {
   return params ? (params.get("error_code") ?? params.get("error")) : null;
 })();
 
+/** Sent when the database refuses this browser because its stored sign-in is gone, as after clearing site data. */
+export const SIGN_IN_LOST = "planner-sign-in-lost";
+const watched: typeof fetch = async (input, init) => {
+  const response = await fetch(input, init);
+  if (response.status === 401 && typeof window !== "undefined" && !storedUserId()) window.dispatchEvent(new Event(SIGN_IN_LOST));
+  return response;
+};
+
 /** null until the project is connected; the planner then keeps data in this browser. */
-export const supabase = url && key ? createClient(url, key) : null;
+export const supabase = url && key ? createClient(url, key, { global: { fetch: watched } }) : null;
 
 /** Who was signed in here last. Known at once, even when the session cannot be renewed offline. */
 export function storedUserId(): string | null {
