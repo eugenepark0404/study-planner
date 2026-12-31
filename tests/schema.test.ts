@@ -143,3 +143,10 @@ it("merges word progress from every device, for the server only", async () => {
   await expect(as("authenticated", A, "select * from voca_progress")).rejects.toThrow(/permission denied/);
   await expect(as("authenticated", A, `select sync_voca('${B}', '{}', true)`)).rejects.toThrow(/permission denied/);
 });
+
+it("keeps TOEFL notes away from browsers", async () => {
+  await expect(as("authenticated", A, "select * from toefl_docs")).rejects.toThrow(/permission denied/);
+  await expect(as("authenticated", A, `select sync_toefl_docs('${B}', '[]', 0)`)).rejects.toThrow(/permission denied/);
+  const docs = JSON.stringify([{ k: "word", id: "w", at: 1, d: { front: "a" } }]);
+  expect((await as("service_role", "", `select sync_toefl_docs('${A}', '${docs}', 0) as r`)).rows[0]).toMatchObject({ r: { docs: [{ id: "w" }] } });
+});

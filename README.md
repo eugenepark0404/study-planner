@@ -85,7 +85,9 @@ Your school password is kept in Windows Credential Manager and sent only to the 
 - **공부 시작** in the notes runs the planner's timer, so your phone locks too.
 - Minutes typed in the notes are the day's total. Only what the timer did not measure is added as a record.
 
-The notes can read and record TOEFL time and progress in the word book, nothing else. For your own copy, change the address in `lib/toeflSite.ts`, and `API` in the notes.
+The notes can read and record TOEFL time, notes, words and progress in the word book, nothing else. For your own copy, change the address in `lib/toeflSite.ts`, and `API` in the notes.
+
+**Notes from Claude.** Claude can save what you studied in a chat straight into the notes. In the notes, open **설정** → **연결 정보 보기**, then add the address and the key to Claude as a custom connector. Say "오늘 공부한 거 토플 노트에 정리해줘" at the end of a chat. Claude can read and write notes and add words, but not delete them. Words that are also in the word book share its progress. To cancel the key, change `toefl-claude-1` in `lib/google/server.ts` and deploy.
 
 **Words on your phone.** `/voca` shows a word book by day, with cards and spaced review, after you sign in. The book is not in this repository: put your own in `private/voca.json` (its shape is `Day[]` in `lib/voca.ts`) before you deploy with the Vercel CLI. What you learned is shared with the TOEFL notes when they are connected.
 

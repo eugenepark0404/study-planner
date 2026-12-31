@@ -49,14 +49,23 @@ export function readState(state: string, nonce: string | undefined): string | nu
   return expected.length === actual.length && timingSafeEqual(expected, actual) ? userId : null;
 }
 
-const linkMac = (userId: string) => createHmac("sha256", key("toefl-link-1")).update(userId).digest("base64url");
-
-/** Lets the TOEFL notes site read and record TOEFL time and word progress, and nothing else. Changing the key's name cancels every link. */
-export const makeToeflLink = (userId: string) => `${userId}.${linkMac(userId)}`;
-export function readToeflLink(link: string): string | null {
-  const [userId, mac] = link.split(".");
-  if (!mac) return null;
-  const expected = Buffer.from(linkMac(userId));
-  const actual = Buffer.from(mac);
+const mac = (use: string, userId: string) => createHmac("sha256", key(use)).update(userId).digest("base64url");
+const makeKey = (use: string, userId: string) => `${userId}.${mac(use, userId)}`;
+function readKey(use: string, value: string): string | null {
+  const [userId, given] = value.split(".");
+  if (!given) return null;
+  const expected = Buffer.from(mac(use, userId));
+  const actual = Buffer.from(given);
   return expected.length === actual.length && timingSafeEqual(expected, actual) ? userId : null;
 }
+
+/**
+ * Lets the TOEFL notes site read and record TOEFL time, word progress, notes and words, and nothing else.
+ * Changing the key's name cancels every link.
+ */
+export const makeToeflLink = (userId: string) => makeKey("toefl-link-1", userId);
+export const readToeflLink = (link: string) => readKey("toefl-link-1", link);
+
+/** Lets Claude read and write TOEFL notes and add words, and nothing else. Cancelled the same way. */
+export const makeClaudeKey = (userId: string) => makeKey("toefl-claude-1", userId);
+export const readClaudeKey = (value: string) => readKey("toefl-claude-1", value);
