@@ -1,5 +1,7 @@
+import { randomBytes } from "node:crypto";
 import { expect, it } from "vitest";
 import { GET } from "@/app/api/voca/route";
+import { makeClaudeKey, makeToeflLink } from "@/lib/google/server";
 import { answer, batch, isDue, isKnown, merge, needsClue, readChanges, setClue, unsent, type Progress } from "@/lib/voca";
 
 it("spaces out what is known and brings back what is not", () => {
@@ -18,10 +20,17 @@ it("spaces out what is known and brings back what is not", () => {
   expect(isDue(p, "1.2", "2027-01-02")).toBe(false);
 });
 
-it("gives the book to nobody who is not signed in", async () => {
+it("gives the book to nobody who is not signed in or linked", async () => {
   process.env.NEXT_PUBLIC_SUPABASE_URL ??= "http://localhost";
   process.env.SUPABASE_SECRET_KEY ??= "x";
-  expect((await GET(new Request("http://x/api/voca"))).status).toBe(401);
+  process.env.APP_SECRET ??= randomBytes(32).toString("base64");
+  const get = (authorization = "") => GET(new Request("http://x/api/voca", { headers: { authorization } }));
+  expect((await get()).status).toBe(401);
+  const id = "00000000-0000-0000-0000-00000000000a";
+  expect((await get(`Toefl ${id}.x`)).status).toBe(401);
+  expect((await get(`Toefl ${makeClaudeKey(id)}`)).status).toBe(401);
+  // 404 where the book has not been added.
+  expect([200, 404]).toContain((await get(`Toefl ${makeToeflLink(id)}`)).status);
 });
 
 it("sends each answer once and keeps the latest from any device", () => {

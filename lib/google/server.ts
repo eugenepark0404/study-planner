@@ -60,7 +60,7 @@ function readKey(use: string, value: string): string | null {
 }
 
 /**
- * Lets the TOEFL notes site read and record TOEFL time, word progress, notes and words, and nothing else.
+ * Lets the TOEFL notes site read the word book, read and record TOEFL time, word progress, notes and words, and nothing else.
  * Changing the key's name cancels every link.
  */
 export const makeToeflLink = (userId: string) => makeKey("toefl-link-1", userId);
