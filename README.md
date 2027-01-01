@@ -2,7 +2,7 @@
 
 A personal planner and study timer for Windows and Android. Plans stay in step with Google Calendar, the timer locks distracting apps on your phone, and new material, assignments and scores on Ajou University's Blackboard come to you as notifications.
 
-The interface is in Korean; button names below are given as they appear on screen. Each copy is made for one user, so sign-up is closed.
+The interface is in Korean; button names below are English translations. Each copy is made for one user, so sign-up is closed.
 
 > [!WARNING]
 > This project was made for personal use. I do not recommend using it yourself. It has not been reviewed for security and comes with no warranty or support. If you run your own copy, you do so at your own risk: it handles your school login and access to your Google Calendar. Check the code first, and check that your school allows automated access.
@@ -18,44 +18,44 @@ The interface is in Korean; button names below are given as they appear on scree
 
 ## On your computer
 
-Open your site and sign in with Google (**구글로 로그인**) or with a link sent to your email (**로그인 링크 받기**). There are three tabs:
+Open your site and sign in with Google (**Sign in with Google**) or with a link sent to your email (**Get a sign-in link**). There are three tabs:
 
 | Tab | What it is for |
 |---|---|
-| **대시보드** Dashboard | Today's to-dos, the timer, today's study time and the month |
-| **일간** Day | One day's plans on a timeline |
-| **통계** Statistics | Study time by day, week or month, coloured by subject |
+| **Dashboard** | Today's to-dos, the timer, today's study time and the month |
+| **Day** | One day's plans on a timeline |
+| **Statistics** | Study time by day, week or month, coloured by subject |
 
-**Add a plan.** Press **할 일 추가** (or **+** in the day view), then set the title, date, time, colour and note in one go. Leave the time empty for an all-day to-do. If you delete something by mistake, press **되돌리기** to bring it back.
+**Add a plan.** Press **Add to-do** (or **+** in the day view), then set the title, date, time, colour and note in one go. Leave the time empty for an all-day to-do. If you delete something by mistake, press **Undo** to bring it back.
 
 **Study with the timer.**
 
-1. Press **타이머 설정** and add your subjects. They stay until you delete them.
-2. Pick a subject and press **시작**. You can also press the play button beside a to-do to time that task.
-3. Press **멈추기** when you finish or take a break.
+1. Press **Timer settings** and add your subjects. They stay until you delete them.
+2. Pick a subject and press **Start**. You can also press the play button beside a to-do to time that task.
+3. Press **Stop** when you finish or take a break.
 
-Forgot to start it? Open **통계** and press **+** to add the time by hand. Select a record to correct it.
+Forgot to start it? Open **Statistics** and press **+** to add the time by hand. Select a record to correct it.
 
 ## On your phone
 
-The Android app shows two tabs: **타이머** (timer and statistics) and **알림** (past Blackboard notifications). The timer is shared, so starting it on your computer also starts it on your phone.
+The Android app shows two tabs: **Timer** (with statistics) and **Notifications** (past Blackboard notifications). The timer is shared, so starting it on your computer also starts it on your phone.
 
 **Lock apps while you study.**
 
-1. In the app, open settings, then **앱 잠금** → **설정**.
-2. Turn on **플래너** under Android's accessibility settings. If Android says the setting is restricted, open the app's info page, choose **⋮ → 제한된 설정 허용**, and try again.
-3. Turn on **타이머 중에 앱 잠그기** and choose the apps that may stay open.
+1. In the app, open settings, then **App lock** → **Settings**.
+2. Turn on the planner under Android's accessibility settings. If Android says the setting is restricted, open the app's info page, choose **⋮ → Allow restricted settings**, and try again.
+3. Turn on **Lock apps during the timer** and choose the apps that may stay open.
 
 While the timer runs, every other app is covered. Calls, messages, contacts, alarms and settings always work. Stop the timer and everything opens again. The app only sees which app is in front, never what is on the screen.
 
 ## Google Calendar
 
-In settings, press **연결** next to **구글 캘린더**. You may use a different Google account from the one you sign in with.
+In settings, press **Connect** next to **Google Calendar**. You may use a different Google account from the one you sign in with.
 
 - Plans you change here reach Google Calendar within seconds.
 - Changes made in Google Calendar appear within two minutes while the planner is open, or as soon as you return to its window.
 - Only the account's main calendar is used.
-- Turn on **공부 기록도 캘린더에 올리기** to copy study records to the calendar too.
+- Turn on **Add study records to the calendar** to copy study records to the calendar too.
 
 ## Blackboard
 
@@ -73,21 +73,21 @@ node checker/setup.ts
 | See what happened | Open `%LOCALAPPDATA%\study-planner\blackboard.log` |
 | Turn it off | Delete **Study planner - Blackboard** in Windows Task Scheduler |
 
-If the school refuses the login, checking stops at once so that your account is not locked, and your phone tells you. Press **다시 로그인** in the app's **알림** tab or in settings: the PC then tries the saved password once at its next check. If you changed your school password, run the setup again instead.
+If the school refuses the login, checking stops at once so that your account is not locked, and your phone tells you. Press **Sign in again** in the app's **Notifications** tab or in settings: the PC then tries the saved password once at its next check. If you changed your school password, run the setup again instead.
 
 Your school password is kept in Windows Credential Manager and sent only to the school's sign-in server.
 
 ## TOEFL notes
 
-[TOEFL notes](https://eugenepark0404.github.io/toefl-note/) ([source](https://github.com/eugenepark0404/toefl-note)) share their study time with the planner. Sign in to the planner, then press **플래너 연결** in the notes.
+[TOEFL notes](https://eugenepark0404.github.io/toefl-note/) ([source](https://github.com/eugenepark0404/toefl-note)) share their study time with the planner. Sign in to the planner, then press **Connect planner** in the notes.
 
-- Every subject with 토플 or TOEFL in its name counts. If there is none, 토플 is added.
-- **공부 시작** in the notes runs the planner's timer, so your phone locks too.
+- Every subject with TOEFL in its name, in English or Korean, counts. If there is none, one is added with the Korean name.
+- **Start studying** in the notes runs the planner's timer, so your phone locks too.
 - Minutes typed in the notes are the day's total. Only what the timer did not measure is added as a record.
 
 The notes can read the word book, and read and record TOEFL time, notes, words and progress in the book, nothing else. For your own copy, change the address in `lib/toeflSite.ts`, and `API` in the notes.
 
-**Notes from Claude.** Claude can save what you studied in a chat straight into the notes. In the notes, open **설정** → **연결 정보 보기**, then add the address and the key to Claude as a custom connector. Say "오늘 공부한 거 토플 노트에 정리해줘" at the end of a chat. Claude can read and write notes and add words, but not delete them. Words that are also in the word book share its progress. To cancel the key, change `toefl-claude-1` in `lib/google/server.ts` and deploy.
+**Notes from Claude.** Claude can save what you studied in a chat straight into the notes. In the notes, open **Settings** → **Show connection details**, then add the address and the key to Claude as a custom connector. At the end of a chat, ask Claude to save what you studied today to the TOEFL notes. Claude can read and write notes and add words, but not delete them. Words that are also in the word book share its progress. To cancel the key, change `toefl-claude-1` in `lib/google/server.ts` and deploy.
 
 **Words on your phone.** `/voca` shows a word book by day, with cards and spaced review, after you sign in. The book is not in this repository: put your own in `private/voca.json` (its shape is `Day[]` in `lib/voca.ts`) before you deploy with the Vercel CLI. The TOEFL notes load the same book when they are connected, and what you learned is shared.
 
